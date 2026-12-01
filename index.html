@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>張庭豪 建築作品集 | ARCHITECTURE PORTFOLIO</title>
+
+  <!-- Google Fonts: Noto Sans TC + Cormorant Garamond & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+TC:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#18181b',
+              panel: '#1f1f23',
+              border: 'rgba(255, 255, 255, 0.09)',
+              muted: '#a1a1aa',
+              accent: '#d4c5b0',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- PDF.js 3.11.174 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- StPageFlip 2.0.7 -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: #18181b;
+      color: #f4f4f5;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Matte Architectural Studio Radial Vignette */
+    .studio-workspace {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(48, 48, 54, 0.55) 0%, rgba(24, 24, 27, 0.94) 58%, #111113 100%);
+    }
+
+    /* Realistic Book Drop Shadow */
+    .book-shadow-wrap {
+      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.68)) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Zoom & Pan Stage */
+    #zoom-layer {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    #zoom-layer.is-panning {
+      transition: none !important;
+    }
+
+    /* Flipbook Page Base */
+    .flip-page {
+      background-color: #ffffff;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .flip-page img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      background: #ffffff;
+    }
+
+    /* Subtle Center Book-Spine Shadow Gradient on Interior Spreads */
+    .flip-page.page-left::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 28px;
+      pointer-events: none;
+      background: linear-gradient(
+        to left,
+        rgba(0, 0, 0, 0.22) 0%,
+        rgba(0, 0, 0, 0.08) 38%,
+        rgba(0, 0, 0, 0.02) 70%,
+        transparent 100%
+      );
+      z-index: 5;
+    }
+
+    .flip-page.page-right::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 28px;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.2) 0%,
+        rgba(0, 0, 0, 0.07) 38%,
+        rgba(0, 0, 0, 0.015) 70%,
+        transparent 100%
+      );
+      z-index: 5;
+    }
+
+    /* Hard Cover Subtle Edge Highlight */
+    .flip-page.page-cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      z-index: 6;
+    }
+
+    /* Custom Minimalist Range Slider (ISSUU style) */
+    input[type="range"].issuu-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"].issuu-slider::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    input[type="range"].issuu-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #e4e4e7;
+      border: 2px solid #18181b;
+      margin-top: -4.5px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"].issuu-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.2);
+      background: #d4c5b0;
+    }
+
+    input[type="range"].issuu-slider::-moz-range-track {
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    input[type="range"].issuu-slider::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #e4e4e7;
+      border: 2px solid #18181b;
+    }
+
+    /* Subtle Custom Scrollbar for Drawers & Modals */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* StPageFlip override to ensure clean rendering */
+    .stf__wrapper {
+      margin: 0 auto !important;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none bg-[#18181b] text-zinc-100">
+
+  <!-- Hidden PDF File Input -->
+  <input id="pdf-file-input" type="file" accept="application/pdf,.pdf" class="hidden" />
+
+  <!-- ==================== TOP HEADER BAR ==================== -->
+  <header class="relative z-30 flex items-center justify-between gap-2 px-3 sm:px-5 h-14 bg-[#18181b]/95 backdrop-blur-md border-b border-white/10 shrink-0">
+    <!-- Left: Portfolio Title -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-zinc-800/90 border border-white/10 flex items-center justify-center shrink-0">
+        <!-- Minimalist Architecture Grid Mark -->
+        <svg class="w-4 h-4 text-[#d4c5b0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 10h.01M15 10h.01" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-[15px] font-medium tracking-[0.14em] text-zinc-100 truncate">
+          張庭豪 建築作品集
+        </h1>
+        <p class="font-serif text-[10px] sm:text-[11px] tracking-[0.22em] text-zinc-400 uppercase truncate">
+          ARCHITECTURE PORTFOLIO
+        </p>
+      </div>
+    </div>
+
+    <!-- Center / Right Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <!-- Chapter Quick-Jump Dropdown -->
+      <div class="relative" id="chapter-dropdown-wrap">
+        <button id="chapter-btn" type="button"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700/80 border border-white/10 text-xs text-zinc-200 transition-colors">
+          <svg class="w-3.5 h-3.5 text-[#d4c5b0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round" />
+          </svg>
+          <span class="hidden xs:inline sm:inline">章節目錄</span>
+          <svg class="w-3 h-3 text-zinc-400 transition-transform duration-200" id="chapter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <!-- Dropdown Panel -->
+        <div id="chapter-menu"
+          class="hidden absolute right-0 mt-2 w-64 sm:w-72 rounded-xl bg-[#1f1f23]/98 backdrop-blur-xl border border-white/10 shadow-2xl py-2 z-50 overflow-hidden">
+          <div class="px-3.5 py-1.5 border-b border-white/10 flex items-center justify-between">
+            <span class="text-[11px] tracking-[0.18em] text-zinc-400 uppercase font-serif">CONTENTS</span>
+            <span id="chapter-mode-tag" class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">預覽模式</span>
+          </div>
+          <div id="chapter-list" class="max-h-80 overflow-y-auto custom-scroll py-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto Back Cover Toggle (visible when odd-page PDF is loaded) -->
+      <button id="backcover-toggle-btn" type="button" title="奇數頁 PDF 自動補齊建築感封底，讓封底可獨立闔上"
+        class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700/80 border border-white/10 text-xs text-zinc-200 transition-colors">
+        <span id="backcover-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span class="hidden md:inline">自動封底</span>
+      </button>
+
+      <!-- Import PDF Button -->
+      <button id="header-upload-btn" type="button"
+        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-900 font-medium text-xs transition-colors shadow-sm">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="hidden sm:inline">匯入 PDF</span>
+        <span class="sm:hidden">PDF</span>
+      </button>
+
+      <!-- Download PDF Button (shown only when hosted ./portfolio.pdf is active) -->
+      <a id="download-pdf-btn" href="./portfolio.pdf" download="張庭豪_建築作品集.pdf"
+        class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700/80 border border-white/10 text-xs text-zinc-200 transition-colors">
+        <svg class="w-3.5 h-3.5 text-[#d4c5b0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="hidden md:inline">下載 PDF</span>
+      </a>
+
+      <!-- Hosting Guide Button -->
+      <button id="guide-btn" type="button"
+        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700/80 border border-white/10 text-xs text-zinc-200 transition-colors">
+        <svg class="w-3.5 h-3.5 text-[#d4c5b0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+        </svg>
+        <span class="hidden md:inline">上架教學</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== DEMO MODE FLOATING ACTION BANNER ==================== -->
+  <div id="demo-banner"
+    class="hidden relative z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 py-2 bg-zinc-900/90 border-b border-white/10 text-xs text-zinc-300 shrink-0">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex h-2 w-2 rounded-full bg-[#d4c5b0] animate-pulse"></span>
+      <span>目前顯示互動預覽版（6 頁示範）— 可直接翻頁體驗，或載入完整檔案</span>
+    </div>
+    <button id="banner-upload-btn" type="button"
+      class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#d4c5b0] hover:bg-[#e5d8c5] text-zinc-950 font-medium text-xs transition-all shadow">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+        <path d="M14 2v6h6M12 18v-6M9 15l3-3 3 3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <span>載入你的 作品集.pdf 立即預覽翻書效果</span>
+    </button>
+    <span class="hidden lg:inline text-[11px] text-zinc-500">（也支援直接將 PDF 拖曳至畫面中）</span>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE STAGE ==================== -->
+  <main id="stage" class="studio-workspace relative flex-1 flex items-center justify-center overflow-hidden w-full">
+
+    <!-- Subtle Architectural Grid Corner Accents -->
+    <div class="pointer-events-none absolute top-4 left-4 w-5 h-5 border-t border-l border-white/10"></div>
+    <div class="pointer-events-none absolute top-4 right-4 w-5 h-5 border-t border-r border-white/10"></div>
+    <div class="pointer-events-none absolute bottom-4 left-4 w-5 h-5 border-b border-l border-white/10"></div>
+    <div class="pointer-events-none absolute bottom-4 right-4 w-5 h-5 border-b border-r border-white/10"></div>
+
+    <!-- Zoom Hint Pill (visible when zoomed > 100%) -->
+    <div id="zoom-hint"
+      class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-white/15 text-[11px] text-zinc-300 shadow-lg backdrop-blur-md">
+      <span>已放大檢視・按住畫面拖曳移動</span>
+      <button id="zoom-reset-pill" type="button" class="text-[#d4c5b0] hover:underline font-medium">還原 100%</button>
+    </div>
+
+    <!-- Floating Left Navigation Arrow (Desktop) -->
+    <button id="float-prev-btn" type="button" aria-label="上一頁"
+      class="hidden sm:flex absolute left-3 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-zinc-900/75 hover:bg-zinc-800 border border-white/10 text-zinc-200 items-center justify-center transition-all shadow-lg backdrop-blur-sm disabled:opacity-25 disabled:pointer-events-none">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <!-- Floating Right Navigation Arrow (Desktop) -->
+    <button id="float-next-btn" type="button" aria-label="下一頁"
+      class="hidden sm:flex absolute right-3 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-zinc-900/75 hover:bg-zinc-800 border border-white/10 text-zinc-200 items-center justify-center transition-all shadow-lg backdrop-blur-sm disabled:opacity-25 disabled:pointer-events-none">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <!-- Zoom & Pan Container -->
+    <div id="zoom-layer" class="flex items-center justify-center">
+      <!-- Cover Centering Wrapper -->
+      <div id="book-centering-wrap" class="book-shadow-wrap flex items-center justify-center">
+        <!-- StPageFlip Mount Target -->
+        <div id="book-mount"></div>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Fullscreen Overlay -->
+    <div id="drop-overlay"
+      class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex items-center justify-center p-6 pointer-events-none">
+      <div class="w-full max-w-md rounded-2xl border-2 border-dashed border-[#d4c5b0]/70 bg-zinc-900/80 p-10 text-center shadow-2xl">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-[#d4c5b0]/15 flex items-center justify-center text-[#d4c5b0]">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="text-base font-medium tracking-wider text-zinc-100 mb-1">放開滑鼠以載入作品集 PDF</h3>
+        <p class="text-xs text-zinc-400">系統將自動偵測版面比例，轉換為 3D 翻書電子書</p>
+      </div>
+    </div>
+
+    <!-- Rendering Progress Overlay -->
+    <div id="loading-overlay"
+      class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-md flex items-center justify-center p-6">
+      <div class="w-full max-w-sm rounded-2xl bg-[#1f1f23] border border-white/10 p-6 shadow-2xl text-center">
+        <div class="w-10 h-10 mx-auto mb-4 rounded-full border-2 border-white/10 border-t-[#d4c5b0] animate-spin"></div>
+        <h3 id="loading-title" class="text-sm font-medium tracking-wider text-zinc-100 mb-1">正在轉換高畫質頁面...</h3>
+        <p id="loading-sub" class="text-xs text-zinc-400 mb-4">準備解析 PDF 檔案</p>
+        <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+          <div id="loading-bar" class="h-full bg-[#d4c5b0] rounded-full transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thumbnail Grid Drawer -->
+    <div id="thumb-drawer"
+      class="hidden absolute inset-x-0 bottom-0 z-30 bg-[#18181b]/96 backdrop-blur-xl border-t border-white/10 shadow-2xl transition-all">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium tracking-wider text-zinc-200">頁面縮圖總覽</span>
+          <span id="thumb-count-label" class="text-[11px] text-zinc-500"></span>
+        </div>
+        <button id="thumb-close-btn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition-colors" aria-label="關閉縮圖">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div id="thumb-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9 gap-3 p-4 max-h-60 overflow-y-auto custom-scroll">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== ISSUU-STYLE BOTTOM FOOTER TOOLBAR ==================== -->
+  <footer class="relative z-30 flex items-center justify-between gap-2 px-3 sm:px-5 h-14 bg-[#18181b]/95 backdrop-blur-md border-t border-white/10 shrink-0">
+    <!-- Left: Copyright -->
+    <div class="hidden lg:flex items-center gap-2 text-[11px] text-zinc-500 tracking-wide shrink-0">
+      <span>© 2026 張庭豪 Architecture Portfolio</span>
+    </div>
+
+    <!-- Center: Pagination & Page Scrubber -->
+    <div class="flex items-center gap-1 sm:gap-2 mx-auto lg:mx-0 flex-1 lg:flex-initial justify-center max-w-xl">
+      <!-- First Page -->
+      <button id="btn-first" type="button" title="回到封面 (Home)"
+        class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <!-- Prev Page -->
+      <button id="btn-prev" type="button" title="上一頁 (←)"
+        class="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <!-- Page Counter Badge -->
+      <div id="page-indicator"
+        class="min-w-[82px] sm:min-w-[98px] text-center text-xs font-medium text-zinc-200 tracking-wider px-2 py-1 rounded-md bg-zinc-800/70 border border-white/5">
+        封面
+      </div>
+
+      <!-- Interactive Page Range Slider -->
+      <div class="hidden sm:flex items-center w-28 md:w-44 lg:w-52 px-1">
+        <input id="page-slider" type="range" min="0" max="5" value="0" step="1" class="issuu-slider w-full" aria-label="頁碼滑桿" />
+      </div>
+
+      <!-- Next Page -->
+      <button id="btn-next" type="button" title="下一頁 (→)"
+        class="p-2 rounded-lg text-zinc-300 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <!-- Last Page -->
+      <button id="btn-last" type="button" title="前往封底 (End)"
+        class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 disabled:opacity-30 disabled:pointer-events-none transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M13 17l5-5-5-5M6 17l5-5-5-5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Right: View & Utility Controls -->
+    <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+      <!-- Single / Spread Mode Toggle -->
+      <button id="btn-layout-mode" type="button" title="切換單頁／跨頁模式"
+        class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+        <svg id="icon-layout-spread" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M2 5h8a2 2 0 012 2v13a1.5 1.5 0 00-1.5-1.5H2V5zM22 5h-8a2 2 0 00-2 2v13a1.5 1.5 0 011.5-1.5H22V5z" stroke-linejoin="round" />
+        </svg>
+        <svg id="icon-layout-single" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="5" y="3" width="14" height="18" rx="2" />
+        </svg>
+      </button>
+
+      <!-- Zoom Controls -->
+      <div class="hidden md:flex items-center bg-zinc-800/60 border border-white/5 rounded-lg px-1 py-0.5 mx-1">
+        <button id="btn-zoom-out" type="button" title="縮小 (-)"
+          class="p-1.5 rounded text-zinc-400 hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35M8 11h6" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="btn-zoom-reset" type="button" title="重置縮放"
+          class="px-1.5 text-[11px] font-mono text-zinc-300 hover:text-[#d4c5b0] min-w-[42px] text-center">
+          100%
+        </button>
+        <button id="btn-zoom-in" type="button" title="放大 (+)"
+          class="p-1.5 rounded text-zinc-400 hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35M11 8v6M8 11h6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Thumbnail Grid Toggle -->
+      <button id="btn-thumbs" type="button" title="縮圖總覽"
+        class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+      </button>
+
+      <!-- Flip Sound Toggle -->
+      <button id="btn-sound" type="button" title="開關翻頁音效（支援鍵盤 ← → 翻頁）"
+        class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+        <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+
+      <!-- Fullscreen Toggle -->
+      <button id="btn-fullscreen" type="button" title="全螢幕檢視"
+        class="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors">
+        <svg id="icon-fs-enter" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg id="icon-fs-exit" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== HOSTING GUIDE MODAL ==================== -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#1f1f23] border border-white/10 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <div>
+          <h2 class="text-base font-medium tracking-wider text-zinc-100">免費上架網路・取得專屬分享網址</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">只需 3 個步驟，免寫程式即可讓面試官或業主直接點擊網址翻閱</p>
+        </div>
+        <button id="guide-close-btn" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-zinc-400 hover:text-white transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-sm text-zinc-300 max-h-[72vh] overflow-y-auto custom-scroll">
+        <!-- Step 1 -->
+        <div class="flex gap-3.5 p-3.5 rounded-xl bg-zinc-900/70 border border-white/5">
+          <div class="w-6 h-6 rounded-full bg-[#d4c5b0] text-zinc-950 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">1</div>
+          <div>
+            <h3 class="font-medium text-zinc-100 text-sm mb-1">建立資料夾並放入兩個檔案</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              在電腦建立一個資料夾（例如 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-[#d4c5b0]">portfolio-web</code>），放入：
+            </p>
+            <ul class="mt-2 space-y-1 text-xs text-zinc-300">
+              <li>• 本網頁檔案，命名為 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100">index.html</code></li>
+              <li>• 你的作品集檔案，改名為 <code class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-100">portfolio.pdf</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex gap-3.5 p-3.5 rounded-xl bg-zinc-900/70 border border-white/5">
+          <div class="w-6 h-6 rounded-full bg-[#d4c5b0] text-zinc-950 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">2</div>
+          <div>
+            <h3 class="font-medium text-zinc-100 text-sm mb-1">免費上傳至靜態空間（任選一種）</h3>
+            <div class="mt-2 space-y-2 text-xs text-zinc-400 leading-relaxed">
+              <div class="p-2.5 rounded-lg bg-zinc-800/60 border border-white/5">
+                <strong class="text-zinc-100">最快方式：Netlify Drop</strong><br />
+                前往 <span class="text-[#d4c5b0]">app.netlify.com/drop</span>，直接將整個資料夾拖曳到網頁框中，10 秒即可產出專屬 HTTPS 網址（建議註冊免費帳號即可永久保存並自訂網址名稱）。
+              </div>
+              <div class="p-2.5 rounded-lg bg-zinc-800/60 border border-white/5">
+                <strong class="text-zinc-100">長期推薦：GitHub Pages / Cloudflare Pages</strong><br />
+                將上述兩個檔案上傳至 GitHub 公開儲存庫，到 Settings → Pages 開啟部署，即可獲得免費永久網址（如 <span class="text-[#d4c5b0]">你的帳號.github.io/portfolio</span>）。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flex gap-3.5 p-3.5 rounded-xl bg-zinc-900/70 border border-white/5">
+          <div class="w-6 h-6 rounded-full bg-[#d4c5b0] text-zinc-950 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">3</div>
+          <div>
+            <h3 class="font-medium text-zinc-100 text-sm mb-1">自動偵測載入，分享即看</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              上架後，當其他人打開網址時，網頁會自動偵測同資料夾內的 <code class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-200">portfolio.pdf</code> 並直接展開 3D 翻書畫面，且自動隱藏預覽提示條與補齊封底。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-white/10 bg-zinc-900/50 flex justify-end">
+        <button id="guide-ok-btn" type="button"
+          class="px-4 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-900 font-medium text-xs transition-colors">
+          我知道了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST MESSAGE BOX ==================== -->
+  <div id="toast"
+    class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-zinc-900/95 border border-white/15 text-xs text-zinc-100 shadow-2xl opacity-0 translate-y-2 transition-all duration-300">
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Configure PDF.js worker
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      // -------------------- Application State --------------------
+      const state = {
+        mode: 'demo',            // 'demo' | 'pdf-local' | 'pdf-hosted'
+        pageFlip: null,
+        rawPdfPages: [],         // Array of { url: string, width: number, height: number }
+        totalPages: 0,           // Actual pages rendered in flipbook (including auto back cover)
+        currentPage: 0,          // 0-based page index
+        aspectRatio: 1.414,      // Default A4 Landscape ratio matching portfolio.pdf
+        autoBackCover: true,     // Appends minimalist back cover for odd-page PDFs
+        forceSinglePage: window.innerWidth < 768,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        soundEnabled: true,
+        audioCtx: null,
+        isRendering: false,
+        thumbOpen: false,
+        resizeTimer: null,
+      };
+
+      // Pre-configured Portfolio Chapters (exact PDF 1-based page numbers mapped to 0-based indices)
+      const PDF_CHAPTERS = [
+        { label: '01  封面 Cover', pdfPage: 1 },
+        { label: '02  目錄 Contents', pdfPage: 2 },
+        { label: '03  個人簡介 Personal Profile', pdfPage: 4 },
+        { label: '04  青竹銀華・青銀共居設計', pdfPage: 6 },
+        { label: '05  溪與鳴啼・國小設計', pdfPage: 16 },
+        { label: '06  博閱文山・集合住宅設計', pdfPage: 26 },
+        { label: '07  層落・公園廁所設計', pdfPage: 34 },
+        { label: '08  封底 Back Cover', pdfPage: 'LAST' },
+      ];
+
+      const DEMO_CHAPTERS = [
+        { label: '01  封面 Cover', pageIndex: 0 },
+        { label: '02  目錄 Contents', pageIndex: 1 },
+        { label: '03  個人簡介 Personal Profile', pageIndex: 2 },
+        { label: '04  作品精選（青竹銀華・溪與鳴啼）', pageIndex: 3 },
+        { label: '05  作品精選（博閱文山・層落）', pageIndex: 4 },
+        { label: '06  封底 Back Cover', pageIndex: 5 },
+      ];
+
+      // -------------------- DOM Elements --------------------
+      const el = {
+        stage: document.getElementById('stage'),
+        zoomLayer: document.getElementById('zoom-layer'),
+        centeringWrap: document.getElementById('book-centering-wrap'),
+        bookMount: document.getElementById('book-mount'),
+        fileInput: document.getElementById('pdf-file-input'),
+        demoBanner: document.getElementById('demo-banner'),
+        headerUploadBtn: document.getElementById('header-upload-btn'),
+        bannerUploadBtn: document.getElementById('banner-upload-btn'),
+        downloadPdfBtn: document.getElementById('download-pdf-btn'),
+        backCoverBtn: document.getElementById('backcover-toggle-btn'),
+        backCoverDot: document.getElementById('backcover-dot'),
+        chapterBtn: document.getElementById('chapter-btn'),
+        chapterChevron: document.getElementById('chapter-chevron'),
+        chapterMenu: document.getElementById('chapter-menu'),
+        chapterList: document.getElementById('chapter-list'),
+        chapterModeTag: document.getElementById('chapter-mode-tag'),
+        guideBtn: document.getElementById('guide-btn'),
+        guideModal: document.getElementById('guide-modal'),
+        guideCloseBtn: document.getElementById('guide-close-btn'),
+        guideOkBtn: document.getElementById('guide-ok-btn'),
+        dropOverlay: document.getElementById('drop-overlay'),
+        loadingOverlay: document.getElementById('loading-overlay'),
+        loadingTitle: document.getElementById('loading-title'),
+        loadingSub: document.getElementById('loading-sub'),
+        loadingBar: document.getElementById('loading-bar'),
+        pageIndicator: document.getElementById('page-indicator'),
+        pageSlider: document.getElementById('page-slider'),
+        btnFirst: document.getElementById('btn-first'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnNext: document.getElementById('btn-next'),
+        btnLast: document.getElementById('btn-last'),
+        floatPrev: document.getElementById('float-prev-btn'),
+        floatNext: document.getElementById('float-next-btn'),
+        btnLayoutMode: document.getElementById('btn-layout-mode'),
+        iconSpread: document.getElementById('icon-layout-spread'),
+        iconSingle: document.getElementById('icon-layout-single'),
+        btnZoomOut: document.getElementById('btn-zoom-out'),
+        btnZoomReset: document.getElementById('btn-zoom-reset'),
+        btnZoomIn: document.getElementById('btn-zoom-in'),
+        zoomHint: document.getElementById('zoom-hint'),
+        zoomResetPill: document.getElementById('zoom-reset-pill'),
+        btnThumbs: document.getElementById('btn-thumbs'),
+        thumbDrawer: document.getElementById('thumb-drawer'),
+        thumbCloseBtn: document.getElementById('thumb-close-btn'),
+        thumbGrid: document.getElementById('thumb-grid'),
+        thumbCountLabel: document.getElementById('thumb-count-label'),
+        btnSound: document.getElementById('btn-sound'),
+        iconSoundOn: document.getElementById('icon-sound-on'),
+        iconSoundOff: document.getElementById('icon-sound-off'),
+        btnFullscreen: document.getElementById('btn-fullscreen'),
+        iconFsEnter: document.getElementById('icon-fs-enter'),
+        iconFsExit: document.getElementById('icon-fs-exit'),
+        toast: document.getElementById('toast'),
+      };
+
+      // -------------------- Utilities --------------------
+      let toastTimer = null;
+      function showToast(msg, duration = 3200) {
+        el.toast.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+        }, duration);
+      }
+
+      // Soft synthesized paper-flip sound using Web Audio API (no external audio URLs)
+      function playFlipSound() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!state.audioCtx) state.audioCtx = new AudioContextClass();
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+
+          const ctx = state.audioCtx;
+          const duration = 0.14;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const env = Math.sin((i / bufferSize) * Math.PI);
+            data[i] = (Math.random() * 2 - 1) * env * 0.25;
+          }
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(950, ctx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(1900, ctx.currentTime + duration);
+          filter.Q.value = 1.2;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start();
+        } catch (_) {
+          // Audio playback optional; fail silently
+        }
+      }
+
+      function revokeOldObjectUrls() {
+        state.rawPdfPages.forEach((p) => {
+          if (p && p.url && p.url.startsWith('blob:')) {
+            URL.revokeObjectURL(p.url);
+          }
+        });
+        state.rawPdfPages = [];
+      }
+
+      // -------------------- Minimalist Back Cover HTML Builder --------------------
+      function createBackCoverElement() {
+        const page = document.createElement('div');
+        page.className = 'flip-page page-cover bg-[#18181b] text-zinc-100 flex flex-col justify-between p-[8%] relative';
+        page.setAttribute('data-density', 'hard');
+        page.innerHTML = `
+          <div class="pointer-events-none absolute inset-[5%] border border-white/10"></div>
+          <div class="flex items-center justify-between text-[9px] sm:text-[10px] tracking-[0.28em] text-zinc-500 uppercase font-serif z-10">
+            <span>ARCHITECTURE PORTFOLIO</span>
+            <span>2026</span>
+          </div>
+          <div class="text-center z-10 my-auto px-4">
+            <div class="w-8 h-[1px] bg-[#d4c5b0]/70 mx-auto mb-5"></div>
+            <p class="font-serif text-[10px] sm:text-xs tracking-[0.35em] text-[#d4c5b0] uppercase mb-2">
+              ARCHITECTURE PORTFOLIO
+            </p>
+            <h2 class="text-lg sm:text-2xl font-light tracking-[0.26em] text-zinc-100 mb-1.5">
+              張庭豪
+            </h2>
+            <p class="font-serif text-xs sm:text-sm tracking-[0.22em] text-zinc-400 mb-6">
+              Chang Ting-Hao
+            </p>
+            <div class="inline-flex flex-col gap-1.5 text-[10px] sm:text-xs text-zinc-400 tracking-wider border-t border-white/10 pt-4 px-4">
+              <div class="flex items-center justify-center gap-2">
+                <span class="text-zinc-500 uppercase font-serif tracking-[0.18em]">EMAIL</span>
+                <span class="text-zinc-200">steven091629@gmail.com</span>
+              </div>
+              <div class="flex items-center justify-center gap-2">
+                <span class="text-zinc-500 uppercase font-serif tracking-[0.18em]">TEL</span>
+                <span class="text-zinc-200">0962-085-958</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-center z-10">
+            <p class="font-serif text-[9px] sm:text-[11px] tracking-[0.34em] text-zinc-500 uppercase">
+              THANK YOU FOR VIEWING
+            </p>
+          </div>
+        `;
+        return page;
+      }
+
+      // -------------------- 6-Page Architectural Demo Flipbook Builder --------------------
+      function buildDemoPages() {
+        const pages = [];
+
+        // Page 1: Single Front Cover
+        const cover = document.createElement('div');
+        cover.className = 'flip-page page-cover bg-[#1c1c20] text-zinc-100 flex flex-col justify-between p-[8%] relative';
+        cover.setAttribute('data-density', 'hard');
+        cover.innerHTML = `
+          <!-- Architectural Elevation Linework Background SVG -->
+          <svg class="absolute inset-0 w-full h-full opacity-[0.14] pointer-events-none" viewBox="0 0 800 566" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#d4c5b0">
+            <path d="M0 120H800M0 240H800M0 360H800M0 480H800" stroke-width="0.6" />
+            <path d="M120 0V566M260 0V566M400 0V566M540 0V566M680 0V566" stroke-width="0.6" />
+            <rect x="260" y="90" width="280" height="390" stroke-width="1.2" />
+            <rect x="300" y="130" width="200" height="310" stroke-width="0.8" />
+            <path d="M120 480L260 360M680 480L540 360M260 90L400 30L540 90" stroke-width="0.9" />
+            <line x1="340" y1="130" x2="340" y2="440" stroke-width="0.7" />
+            <line x1="380" y1="130" x2="380" y2="440" stroke-width="0.7" />
+            <line x1="420" y1="130" x2="420" y2="440" stroke-width="0.7" />
+            <line x1="460" y1="130" x2="460" y2="440" stroke-width="0.7" />
+          </svg>
+          <div class="pointer-events-none absolute inset-[5%] border border-white/15"></div>
+          <div class="flex items-center justify-between text-[9px] sm:text-[10px] tracking-[0.26em] text-zinc-400 uppercase font-serif z-10">
+            <span>SELECTED WORKS</span>
+            <span>2021 — 2026</span>
+          </div>
+          <div class="text-center z-10 my-auto">
+            <p class="text-[10px] tracking-[0.34em] text-[#d4c5b0] uppercase font-serif mb-3">PORTFOLIO EDITION</p>
+            <h2 class="text-xl sm:text-3xl font-light tracking-[0.32em] text-white mb-2.5 pl-[0.32em]">
+              張庭豪 建築作品集
+            </h2>
+            <div class="w-12 h-[1px] bg-[#d4c5b0]/60 mx-auto my-3"></div>
+            <p class="font-serif text-xs sm:text-base tracking-[0.28em] text-zinc-300 uppercase">
+              ARCHITECTURE PORTFOLIO
+            </p>
+          </div>
+          <div class="flex items-center justify-between text-[9px] sm:text-[10px] tracking-[0.2em] text-zinc-500 z-10">
+            <span>點擊右側書角或鍵盤 → 翻頁</span>
+            <span class="font-serif uppercase">DEMO PREVIEW</span>
+          </div>
+        `;
+        pages.push(cover);
+
+        // Page 2: Left Spread - Contents
+        const p2 = document.createElement('div');
+        p2.className = 'flip-page page-left bg-[#f8f7f4] text-zinc-900 flex flex-col justify-between p-[8%]';
+        p2.setAttribute('data-density', 'soft');
+        p2.innerHTML = `
+          <div class="flex items-center justify-between border-b border-zinc-300 pb-2">
+            <span class="font-serif text-xs sm:text-sm tracking-[0.26em] uppercase text-zinc-800">CONTENTS</span>
+            <span class="text-[10px] tracking-[0.2em] text-zinc-400">目錄索引</span>
+          </div>
+          <div class="my-auto space-y-3 sm:space-y-4">
+            <div class="flex items-baseline justify-between border-b border-zinc-200/90 pb-2">
+              <div>
+                <span class="font-serif text-xs sm:text-sm text-zinc-400 mr-2.5">03</span>
+                <span class="text-xs sm:text-sm font-medium tracking-wider text-zinc-800">個人簡介 Personal Profile</span>
+              </div>
+              <span class="text-[10px] text-zinc-400 hidden sm:inline">學經歷與專業技能</span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-zinc-200/90 pb-2">
+              <div>
+                <span class="font-serif text-xs sm:text-sm text-zinc-400 mr-2.5">05</span>
+                <span class="text-xs sm:text-sm font-medium tracking-wider text-zinc-800">Apartment Complex Design</span>
+              </div>
+              <span class="text-[10px] text-zinc-500">青竹銀華・青銀共居</span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-zinc-200/90 pb-2">
+              <div>
+                <span class="font-serif text-xs sm:text-sm text-zinc-400 mr-2.5">15</span>
+                <span class="text-xs sm:text-sm font-medium tracking-wider text-zinc-800">Elementary School Design</span>
+              </div>
+              <span class="text-[10px] text-zinc-500">溪與鳴啼・國小設計</span>
+            </div>
+            <div class="flex items-baseline justify-between border-b border-zinc-200/90 pb-2">
+              <div>
+                <span class="font-serif text-xs sm:text-sm text-zinc-400 mr-2.5">25</span>
+                <span class="text-xs sm:text-sm font-medium tracking-wider text-zinc-800">Apartment Complex Design</span>
+              </div>
+              <span class="text-[10px] text-zinc-500">博閱文山・集合住宅</span>
+            </div>
+            <div class="flex items-baseline justify-between pb-1">
+              <div>
+                <span class="font-serif text-xs sm:text-sm text-zinc-400 mr-2.5">33</span>
+                <span class="text-xs sm:text-sm font-medium tracking-wider text-zinc-800">Restroom Design</span>
+              </div>
+              <span class="text-[10px] text-zinc-500">層落・公園廁所設計</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400">
+            <span>02</span>
+            <span class="font-serif tracking-widest">CHANG TING-HAO</span>
+          </div>
+        `;
+        pages.push(p2);
+
+        // Page 3: Right Spread - Personal Profile Preview
+        const p3 = document.createElement('div');
+        p3.className = 'flip-page page-right bg-[#f8f7f4] text-zinc-900 flex flex-col justify-between p-[8%]';
+        p3.setAttribute('data-density', 'soft');
+        p3.innerHTML = `
+          <div class="flex items-center justify-between border-b border-zinc-300 pb-2">
+            <span class="text-xs sm:text-sm font-medium tracking-widest text-zinc-800">個人簡介</span>
+            <span class="font-serif text-xs tracking-[0.2em] text-zinc-400 uppercase">Personal Profile</span>
+          </div>
+          <div class="my-auto grid grid-cols-1 gap-3 sm:gap-4 text-left">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base sm:text-lg font-medium tracking-[0.18em] text-zinc-900">張庭豪</h3>
+                <p class="font-serif text-xs text-zinc-500 tracking-wider">Chang Ting-Hao ｜ 1999/09/16</p>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-200/80 text-zinc-700 font-medium">建築設計</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-zinc-600 leading-relaxed">
+              成長於建築背景家庭，自高中起深耕建築製圖、工程測量與模型構築；歷經工地監造實習與事務所專案設計師歷練，涵蓋變更設計報告書、建照與使用執照整合。
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-zinc-200 text-[10px] sm:text-[11px]">
+              <div>
+                <p class="font-semibold text-zinc-800 mb-1">專業經歷</p>
+                <p class="text-zinc-600">• 曾聰憲建築師事務所 專案設計師</p>
+                <p class="text-zinc-600">• 連雲建設 工程師助理</p>
+                <p class="text-zinc-600">• 新北市土木技師公會 鄰房鑑定</p>
+              </div>
+              <div>
+                <p class="font-semibold text-zinc-800 mb-1">軟體技能與證照</p>
+                <p class="text-zinc-600">AutoCAD / SketchUp / Revit</p>
+                <p class="text-zinc-600">Lumion / Illustrator / Photoshop</p>
+                <p class="text-zinc-500 mt-0.5">Revit 國際證照・測量乙級</p>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400">
+            <span class="font-serif tracking-widest">PROFILE</span>
+            <span>03</span>
+          </div>
+        `;
+        pages.push(p3);
+
+        // Page 4: Left Spread - Project Highlights 01 & 02
+        const p4 = document.createElement('div');
+        p4.className = 'flip-page page-left bg-[#f8f7f4] text-zinc-900 flex flex-col justify-between p-[8%]';
+        p4.setAttribute('data-density', 'soft');
+        p4.innerHTML = `
+          <div class="flex items-center justify-between border-b border-zinc-300 pb-2">
+            <span class="font-serif text-xs tracking-[0.22em] uppercase text-zinc-700">SELECTED WORKS 01 — 02</span>
+            <span class="text-[10px] text-zinc-400">作品精選</span>
+          </div>
+          <div class="my-auto space-y-4">
+            <div class="p-3 sm:p-3.5 rounded-lg bg-white border border-zinc-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-serif tracking-[0.18em] text-zinc-400 uppercase">01 / APARTMENT COMPLEX</span>
+                <span class="text-[10px] text-zinc-500">P.05 — 14</span>
+              </div>
+              <h3 class="text-sm font-medium tracking-wider text-zinc-900 mb-1">青竹銀華・青銀共居設計</h3>
+              <p class="text-[11px] text-zinc-600 leading-relaxed">
+                回應高齡化社會與青年居住壓力，以竹節量體與片狀格柵引導光影，串聯屋頂農場、圖書與共享生活空間，促成跨世代共居互動。
+              </p>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-lg bg-white border border-zinc-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-serif tracking-[0.18em] text-zinc-400 uppercase">02 / ELEMENTARY SCHOOL</span>
+                <span class="text-[10px] text-zinc-500">P.15 — 24</span>
+              </div>
+              <h3 class="text-sm font-medium tracking-wider text-zinc-900 mb-1">溪與鳴啼・國小校園設計</h3>
+              <p class="text-[11px] text-zinc-600 leading-relaxed">
+                基地位於文山區山城交界，將景美溪水與既有土丘生態引入校園，以潔白量體為畫布，創造親近自然與社區共享的開放校園。
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400">
+            <span>04</span>
+            <span class="font-serif tracking-widest">HIGHLIGHTS</span>
+          </div>
+        `;
+        pages.push(p4);
+
+        // Page 5: Right Spread - Project Highlights 03 & 04
+        const p5 = document.createElement('div');
+        p5.className = 'flip-page page-right bg-[#f8f7f4] text-zinc-900 flex flex-col justify-between p-[8%]';
+        p5.setAttribute('data-density', 'soft');
+        p5.innerHTML = `
+          <div class="flex items-center justify-between border-b border-zinc-300 pb-2">
+            <span class="font-serif text-xs tracking-[0.22em] uppercase text-zinc-700">SELECTED WORKS 03 — 04</span>
+            <span class="text-[10px] text-zinc-400">載入 PDF 看完整 41 頁圖面</span>
+          </div>
+          <div class="my-auto space-y-4">
+            <div class="p-3 sm:p-3.5 rounded-lg bg-white border border-zinc-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-serif tracking-[0.18em] text-zinc-400 uppercase">03 / APARTMENT COMPLEX</span>
+                <span class="text-[10px] text-zinc-500">P.25 — 32</span>
+              </div>
+              <h3 class="text-sm font-medium tracking-wider text-zinc-900 mb-1">博閱文山・集合住宅設計</h3>
+              <p class="text-[11px] text-zinc-600 leading-relaxed">
+                臨近中國科技大學，退縮建築拓寬人行道並分流商業與住宅動線；透過立面垂直綠化與格柵有效降噪，提升都市綠意景觀。
+              </p>
+            </div>
+            <div class="p-3 sm:p-3.5 rounded-lg bg-white border border-zinc-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-serif tracking-[0.18em] text-zinc-400 uppercase">04 / PUBLIC RESTROOM</span>
+                <span class="text-[10px] text-zinc-500">P.33 — 41</span>
+              </div>
+              <h3 class="text-sm font-medium tracking-wider text-zinc-900 mb-1">層落・敦仁公園廁所設計</h3>
+              <p class="text-[11px] text-zinc-600 leading-relaxed">
+                透過下挖降矮建築量體，整合無障礙坡道、親子休憩階梯、單車棚與通風開口，保留公園既有樹蔭與社區記憶。
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-zinc-400">
+            <span class="font-serif tracking-widest">UPLOAD PDF FOR FULL 41 PAGES</span>
+            <span>05</span>
+          </div>
+        `;
+        pages.push(p5);
+
+        // Page 6: Single Back Cover
+        pages.push(createBackCoverElement());
+
+        return pages;
+      }
+
+      // -------------------- Calculate Optimal Book Dimensions --------------------
+      function computeBookSize() {
+        const rect = el.stage.getBoundingClientRect();
+        const isSingle = state.forceSinglePage;
+        const padX = isSingle ? 28 : (window.innerWidth >= 1024 ? 140 : 104);
+        const padY = 34;
+
+        const availW = Math.max(240, rect.width - padX);
+        const availH = Math.max(220, rect.height - padY);
+        const aspect = state.aspectRatio || 1.414;
+
+        let pageW, pageH;
+        if (isSingle) {
+          pageW = Math.min(availW, availH * aspect);
+          pageH = pageW / aspect;
+        } else {
+          // Two-page spread width = 2 * pageW
+          const maxSingleW = availW / 2;
+          pageW = Math.min(maxSingleW, availH * aspect);
+          pageH = pageW / aspect;
+        }
+
+        return {
+          width: Math.max(160, Math.floor(pageW)),
+          height: Math.max(140, Math.floor(pageH)),
+        };
+      }
+
+      // -------------------- Center Cover & Back Cover Like ISSUU --------------------
+      function updateCoverCentering() {
+        if (state.forceSinglePage || state.totalPages <= 1) {
+          el.centeringWrap.style.transform = 'translateX(0px)';
+          return;
+        }
+        const idx = state.currentPage;
+        const lastIdx = state.totalPages - 1;
+        const isEvenTotal = state.totalPages % 2 === 0;
+
+        if (idx === 0) {
+          // Front cover renders on right half of 2-page canvas -> shift left 25% to center
+          el.centeringWrap.style.transform = 'translateX(-25%)';
+        } else if (isEvenTotal && idx === lastIdx) {
+          // Back cover renders on left half of 2-page canvas -> shift right 25% to center
+          el.centeringWrap.style.transform = 'translateX(25%)';
+        } else {
+          el.centeringWrap.style.transform = 'translateX(0%)';
+        }
+      }
+
+      // -------------------- Initialize / Rebuild StPageFlip --------------------
+      function mountFlipbook(preservePageIndex = 0) {
+        if (!window.St || !window.St.PageFlip) {
+          showToast('翻書元件載入失敗，請檢查網路連線並重新整理');
+          return;
+        }
+
+        // Safely destroy previous instance
+        if (state.pageFlip) {
+          try {
+            state.pageFlip.destroy();
+          } catch (_) {}
+          state.pageFlip = null;
+        }
+
+        el.bookMount.innerHTML = '';
+        const flipbookEl = document.createElement('div');
+        flipbookEl.id = 'flipbook';
+        el.bookMount.appendChild(flipbookEl);
+
+        let pageElements = [];
+
+        if (state.mode === 'demo') {
+          pageElements = buildDemoPages();
+        } else {
+          const totalRaw = state.rawPdfPages.length;
+          const needBackCover = state.autoBackCover && (totalRaw % 2 === 1);
+          const finalTotal = totalRaw + (needBackCover ? 1 : 0);
+
+          state.rawPdfPages.forEach((p, idx) => {
+            const pageDiv = document.createElement('div');
+            const isCover = idx === 0 || (!needBackCover && idx === totalRaw - 1 && finalTotal % 2 === 0);
+            const sideClass = isCover ? 'page-cover' : (idx % 2 === 1 ? 'page-left' : 'page-right');
+            pageDiv.className = `flip-page ${sideClass}`;
+            pageDiv.setAttribute('data-density', isCover ? 'hard' : 'soft');
+
+            const img = document.createElement('img');
+            img.src = p.url;
+            img.alt = `第 ${idx + 1} 頁`;
+            img.draggable = false;
+            pageDiv.appendChild(img);
+            pageElements.push(pageDiv);
+          });
+
+          if (needBackCover) {
+            pageElements.push(createBackCoverElement());
+          }
+        }
+
+        pageElements.forEach((node) => flipbookEl.appendChild(node));
+        state.totalPages = pageElements.length;
+
+        const targetStartPage = Math.max(0, Math.min(preservePageIndex, state.totalPages - 1));
+        const { width, height } = computeBookSize();
+
+        state.pageFlip = new St.PageFlip(flipbookEl, {
+          width: width,
+          height: height,
+          size: 'fixed',
+          minWidth: 160,
+          maxWidth: 1400,
+          minHeight: 140,
+          maxHeight: 1200,
+          showCover: true,
+          usePortrait: state.forceSinglePage,
+          startPage: targetStartPage,
+          drawShadow: true,
+          maxShadowOpacity: 0.45,
+          flippingTime: 720,
+          autoSize: true,
+          mobileScrollSupport: false,
+          showPageCorners: true,
+          useMouseEvents: true,
+          swipeDistance: 30,
+        });
+
+        state.pageFlip.loadFromHTML(flipbookEl.querySelectorAll('.flip-page'));
+        state.currentPage = targetStartPage;
+
+        state.pageFlip.on('flip', (e) => {
+          state.currentPage = e.data;
+          playFlipSound();
+          updateUIState();
+        });
+
+        state.pageFlip.on('changeState', () => {
+          updateCoverCentering();
+        });
+
+        buildChapterMenu();
+        buildThumbnailGrid();
+        updateUIState();
+      }
+
+      // -------------------- UI State Sync --------------------
+      function formatPageLabel(idx) {
+        const total = state.totalPages;
+        if (total === 0) return '—';
+        if (idx === 0) return `封面 / ${total}`;
+        const isEven = total % 2 === 0;
+        if (isEven && idx === total - 1) return `封底 / ${total}`;
+
+        if (state.forceSinglePage) {
+          return `${idx + 1} / ${total}`;
+        }
+
+        // In double spread with cover: interior spreads are (1,2), (3,4)...
+        const leftIdx = idx % 2 === 1 ? idx : idx - 1;
+        const rightIdx = leftIdx + 1;
+        if (rightIdx >= total || (isEven && rightIdx === total - 1)) {
+          return `${leftIdx + 1} / ${total}`;
+        }
+        return `${leftIdx + 1} - ${rightIdx + 1} / ${total}`;
+      }
+
+      function updateUIState() {
+        const idx = state.currentPage;
+        const maxIdx = Math.max(0, state.totalPages - 1);
+
+        // Update cover centering
+        updateCoverCentering();
+
+        // Update page label & slider
+        el.pageIndicator.textContent = formatPageLabel(idx);
+        el.pageSlider.max = maxIdx;
+        el.pageSlider.value = idx;
+
+        // Nav button disabled states
+        const atStart = idx <= 0;
+        const atEnd = idx >= maxIdx;
+        el.btnFirst.disabled = atStart;
+        el.btnPrev.disabled = atStart;
+        el.floatPrev.disabled = atStart;
+        el.btnNext.disabled = atEnd;
+        el.btnLast.disabled = atEnd;
+        el.floatNext.disabled = atEnd;
+
+        // Layout mode icon
+        el.iconSpread.classList.toggle('hidden', state.forceSinglePage);
+        el.iconSingle.classList.toggle('hidden', !state.forceSinglePage);
+
+        // Auto back cover toggle visibility (only relevant when odd-page PDF is loaded)
+        const showBackToggle = state.mode !== 'demo' && state.rawPdfPages.length % 2 === 1;
+        el.backCoverBtn.classList.toggle('hidden', !showBackToggle);
+        el.backCoverBtn.classList.toggle('flex', showBackToggle);
+        el.backCoverDot.className = state.autoBackCover
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-zinc-500';
+
+        // Demo banner & hosted download button
+        el.demoBanner.classList.toggle('hidden', state.mode !== 'demo');
+        el.downloadPdfBtn.classList.toggle('hidden', state.mode !== 'pdf-hosted');
+        el.downloadPdfBtn.classList.toggle('flex', state.mode === 'pdf-hosted');
+
+        // Highlight active thumbnail
+        const thumbs = el.thumbGrid.querySelectorAll('[data-thumb-idx]');
+        thumbs.forEach((node) => {
+          const tIdx = Number(node.getAttribute('data-thumb-idx'));
+          const isActive =
+            tIdx === idx ||
+            (!state.forceSinglePage && idx > 0 && idx < maxIdx && (
+              (idx % 2 === 1 && tIdx === idx + 1) ||
+              (idx % 2 === 0 && tIdx === idx - 1)
+            ));
+          node.classList.toggle('ring-2', isActive);
+          node.classList.toggle('ring-[#d4c5b0]', isActive);
+          node.classList.toggle('border-transparent', isActive);
+        });
+      }
+
+      // -------------------- Chapter Quick-Jump Menu --------------------
+      function buildChapterMenu() {
+        el.chapterList.innerHTML = '';
+        el.chapterModeTag.textContent = state.mode === 'demo' ? '6 頁示範版' : `共 ${state.totalPages} 頁`;
+
+        const items =
+          state.mode === 'demo'
+            ? DEMO_CHAPTERS.map((c) => ({
+                label: c.label,
+                targetIndex: c.pageIndex,
+                pageBadge: c.pageIndex === 0 ? '封面' : c.pageIndex === 5 ? '封底' : `P.${c.pageIndex + 1}`,
+              }))
+            : PDF_CHAPTERS.map((c) => {
+                const targetIndex =
+                  c.pdfPage === 'LAST'
+                    ? state.totalPages - 1
+                    : Math.min(c.pdfPage - 1, state.totalPages - 1);
+                const pageBadge =
+                  c.pdfPage === 1
+                    ? '封面'
+                    : c.pdfPage === 'LAST'
+                    ? '封底'
+                    : `P.${c.pdfPage}`;
+                return { label: c.label, targetIndex, pageBadge };
+              });
+
+        items.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'w-full flex items-center justify-between px-3.5 py-2 text-left text-xs text-zinc-200 hover:bg-white/10 transition-colors';
+          btn.innerHTML = `
+            <span class="truncate pr-2">${item.label}</span>
+            <span class="text-[10px] font-mono text-zinc-400 shrink-0">${item.pageBadge}</span>
+          `;
+          btn.addEventListener('click', () => {
+            goToPage(item.targetIndex);
+            toggleChapterMenu(false);
+          });
+          el.chapterList.appendChild(btn);
+        });
+      }
+
+      function toggleChapterMenu(forceState) {
+        const willOpen = typeof forceState === 'boolean' ? forceState : el.chapterMenu.classList.contains('hidden');
+        el.chapterMenu.classList.toggle('hidden', !willOpen);
+        el.chapterChevron.style.transform = willOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      // -------------------- Thumbnail Grid Builder --------------------
+      function buildThumbnailGrid() {
+        el.thumbGrid.innerHTML = '';
+        el.thumbCountLabel.textContent = `共 ${state.totalPages} 頁`;
+
+        for (let i = 0; i < state.totalPages; i++) {
+          const isCover = i === 0;
+          const isBack = state.totalPages % 2 === 0 && i === state.totalPages - 1;
+          const label = isCover ? '封面' : isBack ? '封底' : `P.${i + 1}`;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.setAttribute('data-thumb-idx', i);
+          card.className =
+            'group flex flex-col items-center gap-1.5 p-1.5 rounded-lg bg-zinc-900/70 hover:bg-zinc-800 border border-white/10 transition-all';
+
+          const preview = document.createElement('div');
+          preview.className = 'w-full aspect-[1.414/1] rounded overflow-hidden bg-zinc-800 flex items-center justify-center relative';
+
+          if (state.mode !== 'demo' && i < state.rawPdfPages.length) {
+            const img = document.createElement('img');
+            img.src = state.rawPdfPages[i].url;
+            img.loading = 'lazy';
+            img.alt = label;
+            img.className = 'w-full h-full object-contain bg-white';
+            preview.appendChild(img);
+          } else {
+            preview.classList.add(isCover || isBack ? 'bg-[#1c1c20]' : 'bg-[#f4f3ef]');
+            preview.innerHTML = `<span class="text-[10px] font-serif tracking-widest ${
+              isCover || isBack ? 'text-[#d4c5b0]' : 'text-zinc-700'
+            }">${label}</span>`;
+          }
+
+          const caption = document.createElement('span');
+          caption.className = 'text-[10px] text-zinc-400 group-hover:text-zinc-200';
+          caption.textContent = label;
+
+          card.appendChild(preview);
+          card.appendChild(caption);
+          card.addEventListener('click', () => {
+            goToPage(i);
+            toggleThumbDrawer(false);
+          });
+          el.thumbGrid.appendChild(card);
+        }
+      }
+
+      function toggleThumbDrawer(forceState) {
+        const willOpen = typeof forceState === 'boolean' ? forceState : el.thumbDrawer.classList.contains('hidden');
+        state.thumbOpen = willOpen;
+        el.thumbDrawer.classList.toggle('hidden', !willOpen);
+        el.btnThumbs.classList.toggle('text-[#d4c5b0]', willOpen);
+      }
+
+      // -------------------- Navigation Helpers --------------------
+      function goToPage(index) {
+        if (!state.pageFlip) return;
+        const clamped = Math.max(0, Math.min(index, state.totalPages - 1));
+        resetZoom();
+        try {
+          state.pageFlip.turnToPage(clamped);
+          state.currentPage = clamped;
+          updateUIState();
+        } catch (_) {}
+      }
+
+      function flipNext() {
+        if (!state.pageFlip) return;
+        resetZoom();
+        try {
+          state.pageFlip.flipNext();
+        } catch (_) {}
+      }
+
+      function flipPrev() {
+        if (!state.pageFlip) return;
+        resetZoom();
+        try {
+          state.pageFlip.flipPrev();
+        } catch (_) {}
+      }
+
+      // -------------------- Zoom & Pan System --------------------
+      function applyZoomTransform() {
+        el.zoomLayer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+        el.btnZoomReset.textContent = `${Math.round(state.zoom * 100)}%`;
+
+        const isZoomed = state.zoom > 1.01;
+        el.zoomHint.classList.toggle('hidden', !isZoomed);
+        el.stage.style.cursor = isZoomed ? 'grab' : 'default';
+
+        // Disable pageFlip pointer events while zoomed so dragging pans instead of flipping
+        const fb = document.getElementById('flipbook');
+        if (fb) {
+          fb.style.pointerEvents = isZoomed ? 'none' : 'auto';
+        }
+      }
+
+      function setZoom(nextZoom) {
+        state.zoom = Math.max(1, Math.min(2.6, Number(nextZoom.toFixed(2))));
+        if (state.zoom <= 1) {
+          state.panX = 0;
+          state.panY = 0;
+        }
+        applyZoomTransform();
+      }
+
+      function resetZoom() {
+        if (state.zoom === 1 && state.panX === 0 && state.panY === 0) return;
+        state.zoom = 1;
+        state.panX = 0;
+        state.panY = 0;
+        applyZoomTransform();
+      }
+
+      // Click-and-Drag Panning when Zoomed > 100%
+      let panState = { active: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+
+      el.stage.addEventListener('pointerdown', (e) => {
+        if (state.zoom <= 1.01) return;
+        if (e.target.closest('button') || e.target.closest('#thumb-drawer')) return;
+        panState = {
+          active: true,
+          startX: e.clientX,
+          startY: e.clientY,
+          originX: state.panX,
+          originY: state.panY,
+        };
+        el.zoomLayer.classList.add('is-panning');
+        el.stage.style.cursor = 'grabbing';
+        el.stage.setPointerCapture(e.pointerId);
+      });
+
+      el.stage.addEventListener('pointermove', (e) => {
+        if (!panState.active) return;
+        state.panX = panState.originX + (e.clientX - panState.startX);
+        state.panY = panState.originY + (e.clientY - panState.startY);
+        applyZoomTransform();
+      });
+
+      function endPan(e) {
+        if (!panState.active) return;
+        panState.active = false;
+        el.zoomLayer.classList.remove('is-panning');
+        el.stage.style.cursor = state.zoom > 1.01 ? 'grab' : 'default';
+        try {
+          if (e && e.pointerId !== undefined) el.stage.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      el.stage.addEventListener('pointerup', endPan);
+      el.stage.addEventListener('pointercancel', endPan);
+
+      // -------------------- PDF Loading & Rendering Pipeline --------------------
+      async function loadPdfFromArrayBuffer(arrayBuffer, sourceMode) {
+        if (state.isRendering) return;
+        if (!window.pdfjsLib) {
+          showToast('PDF 解析器未載入，請重新整理頁面');
+          return;
+        }
+
+        state.isRendering = true;
+        el.loadingOverlay.classList.remove('hidden');
+        el.loadingTitle.textContent = '正在解析作品集 PDF...';
+        el.loadingSub.textContent = '讀取頁面尺寸與結構';
+        el.loadingBar.style.width = '2%';
+
+        try {
+          const loadingTask = pdfjsLib.getDocument({
+            data: new Uint8Array(arrayBuffer),
+            cMapUrl: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/',
+            cMapPacked: true,
+          });
+          const pdfDoc = await loadingTask.promise;
+          const numPages = pdfDoc.numPages;
+
+          // Detect Page 1 aspect ratio for zero-cropping fit
+          const firstPage = await pdfDoc.getPage(1);
+          const baseViewport = firstPage.getViewport({ scale: 1 });
+          state.aspectRatio = baseViewport.width / baseViewport.height;
+
+          // Choose crisp yet memory-friendly scale (~1.6x or capped at ~1500px longest side)
+          const longestSide = Math.max(baseViewport.width, baseViewport.height);
+          const renderScale = Math.min(1.65, Math.max(1.15, 1450 / longestSide));
+
+          revokeOldObjectUrls();
+          const renderedPages = [];
+          const offscreenCanvas = document.createElement('canvas');
+          const ctx = offscreenCanvas.getContext('2d', { alpha: false });
+
+          for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+            el.loadingTitle.textContent = `正在轉換高畫質頁面... ${pageNum} / ${numPages}`;
+            el.loadingSub.textContent = '保留清晰建築線條與色彩細節';
+            el.loadingBar.style.width = `${Math.round((pageNum / numPages) * 100)}%`;
+
+            const page = pageNum === 1 ? firstPage : await pdfDoc.getPage(pageNum);
+            const viewport = page.getViewport({ scale: renderScale });
+
+            offscreenCanvas.width = Math.floor(viewport.width);
+            offscreenCanvas.height = Math.floor(viewport.height);
+
+            // Clean white page background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            // Convert canvas to JPEG Blob URL (quality 0.88) for low RAM & fast DOM rendering
+            const blobUrl = await new Promise((resolve, reject) => {
+              offscreenCanvas.toBlob(
+                (blob) => {
+                  if (blob) resolve(URL.createObjectURL(blob));
+                  else reject(new Error('Canvas 轉換影像失敗'));
+                },
+                'image/jpeg',
+                0.88
+              );
+            });
+
+            renderedPages.push({
+              url: blobUrl,
+              width: offscreenCanvas.width,
+              height: offscreenCanvas.height,
+            });
+
+            page.cleanup();
+          }
+
+          pdfDoc.destroy();
+          state.rawPdfPages = renderedPages;
+          state.mode = sourceMode;
+          resetZoom();
+          mountFlipbook(0);
+
+          const hasAutoBack = state.autoBackCover && numPages % 2 === 1;
+          showToast(
+            hasAutoBack
+              ? `已載入 ${numPages} 頁作品集，並自動補齊封底（共 ${numPages + 1} 頁）`
+              : `已成功載入 ${numPages} 頁作品集`
+          );
+        } catch (err) {
+          console.error('PDF Render Error:', err);
+          showToast('PDF 讀取失敗，請確認檔案未加密且格式正確');
+        } finally {
+          state.isRendering = false;
+          el.loadingOverlay.classList.add('hidden');
+        }
+      }
+
+      function handleFileSelection(file) {
+        if (!file) return;
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          showToast('請選擇有效的 PDF 檔案（.pdf）');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (ev.target && ev.target.result) {
+            loadPdfFromArrayBuffer(ev.target.result, 'pdf-local');
+          }
+        };
+        reader.onerror = () => showToast('讀取本機檔案時發生錯誤');
+        reader.readAsArrayBuffer(file);
+      }
+
+      // -------------------- Auto-Detect Hosted ./portfolio.pdf --------------------
+      async function attemptAutoLoadHostedPdf() {
+        try {
+          const response = await fetch('./portfolio.pdf', { cache: 'no-store' });
+          if (!response.ok) throw new Error('Not found');
+          const buffer = await response.arrayBuffer();
+          // Verify actual PDF magic header (%PDF-) to avoid SPA 404 HTML fallback
+          const headerBytes = new Uint8Array(buffer.slice(0, 5));
+          const headerStr = String.fromCharCode(...headerBytes);
+          if (headerStr !== '%PDF-') throw new Error('Not a valid PDF file');
+
+          await loadPdfFromArrayBuffer(buffer, 'pdf-hosted');
+        } catch (_) {
+          // Local / Canvas Preview Fallback: launch interactive Architectural Demo Flipbook
+          state.mode = 'demo';
+          state.aspectRatio = 1.414;
+          mountFlipbook(0);
+        }
+      }
+
+      // -------------------- Event Bindings --------------------
+      // File Input Triggers
+      const triggerUpload = () => el.fileInput.click();
+      el.headerUploadBtn.addEventListener('click', triggerUpload);
+      el.bannerUploadBtn.addEventListener('click', triggerUpload);
+      el.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFileSelection(file);
+        e.target.value = '';
+      });
+
+      // Drag & Drop PDF Anywhere on Window
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        el.dropOverlay.classList.remove('hidden');
+      });
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter = Math.max(0, dragCounter - 1);
+        if (dragCounter === 0) el.dropOverlay.classList.add('hidden');
+      });
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        el.dropOverlay.classList.add('hidden');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleFileSelection(file);
+      });
+
+      // Pagination & Floating Arrows
+      el.btnFirst.addEventListener('click', () => goToPage(0));
+      el.btnLast.addEventListener('click', () => goToPage(state.totalPages - 1));
+      el.btnPrev.addEventListener('click', flipPrev);
+      el.btnNext.addEventListener('click', flipNext);
+      el.floatPrev.addEventListener('click', flipPrev);
+      el.floatNext.addEventListener('click', flipNext);
+
+      // Page Range Slider Scrubber
+      el.pageSlider.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        el.pageIndicator.textContent = formatPageLabel(val);
+      });
+      el.pageSlider.addEventListener('change', (e) => {
+        goToPage(Number(e.target.value));
+      });
+
+      // Chapter Dropdown
+      el.chapterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleChapterMenu();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#chapter-dropdown-wrap')) {
+          toggleChapterMenu(false);
+        }
+      });
+
+      // Auto Back Cover Toggle
+      el.backCoverBtn.addEventListener('click', () => {
+        state.autoBackCover = !state.autoBackCover;
+        mountFlipbook(Math.min(state.currentPage, state.rawPdfPages.length - 1));
+        showToast(state.autoBackCover ? '已開啟自動封底（封底獨立闔上）' : '已關閉自動封底（僅顯示原始 PDF 頁數）');
+      });
+
+      // Single / Double Spread Toggle
+      el.btnLayoutMode.addEventListener('click', () => {
+        state.forceSinglePage = !state.forceSinglePage;
+        resetZoom();
+        mountFlipbook(state.currentPage);
+        showToast(state.forceSinglePage ? '已切換為單頁閱讀模式' : '已切換為雙頁跨頁模式');
+      });
+
+      // Zoom Controls
+      el.btnZoomIn.addEventListener('click', () => setZoom(state.zoom + 0.35));
+      el.btnZoomOut.addEventListener('click', () => setZoom(state.zoom - 0.35));
+      el.btnZoomReset.addEventListener('click', resetZoom);
+      el.zoomResetPill.addEventListener('click', resetZoom);
+
+      // Thumbnails Drawer
+      el.btnThumbs.addEventListener('click', () => toggleThumbDrawer());
+      el.thumbCloseBtn.addEventListener('click', () => toggleThumbDrawer(false));
+
+      // Sound Toggle
+      el.btnSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        el.iconSoundOn.classList.toggle('hidden', !state.soundEnabled);
+        el.iconSoundOff.classList.toggle('hidden', state.soundEnabled);
+        showToast(state.soundEnabled ? '已開啟翻頁音效' : '已靜音翻頁音效');
+      });
+
+      // Fullscreen Toggle
+      el.btnFullscreen.addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (_) {
+          showToast('目前瀏覽器視窗不支援全螢幕切換');
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = Boolean(document.fullscreenElement);
+        el.iconFsEnter.classList.toggle('hidden', isFs);
+        el.iconFsExit.classList.toggle('hidden', !isFs);
+      });
+
+      // Hosting Guide Modal
+      const setGuideModal = (open) => el.guideModal.classList.toggle('hidden', !open);
+      el.guideBtn.addEventListener('click', () => setGuideModal(true));
+      el.guideCloseBtn.addEventListener('click', () => setGuideModal(false));
+      el.guideOkBtn.addEventListener('click', () => setGuideModal(false));
+      el.guideModal.addEventListener('click', (e) => {
+        if (e.target === el.guideModal) setGuideModal(false);
+      });
+
+      // Keyboard Shortcuts (← → Home End + - Esc)
+      window.addEventListener('keydown', (e) => {
+        if (!el.guideModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') setGuideModal(false);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          flipNext();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          flipPrev();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          goToPage(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          goToPage(state.totalPages - 1);
+        } else if (e.key === '+' || e.key === '=') {
+          setZoom(state.zoom + 0.35);
+        } else if (e.key === '-') {
+          setZoom(state.zoom - 0.35);
+        } else if (e.key === 'Escape') {
+          resetZoom();
+          toggleThumbDrawer(false);
+          toggleChapterMenu(false);
+        }
+      });
+
+      // Responsive Debounced Resize
+      window.addEventListener('resize', () => {
+        clearTimeout(state.resizeTimer);
+        state.resizeTimer = setTimeout(() => {
+          resetZoom();
+          mountFlipbook(state.currentPage);
+        }, 240);
+      });
+
+      // -------------------- Boot Application --------------------
+      window.addEventListener('load', () => {
+        attemptAutoLoadHostedPdf();
+      });
+    })();
+  </script>
+</body>
+</html>
